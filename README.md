@@ -29,30 +29,45 @@ We built this repository to solve that production failure with two complementary
 
 ```mermaid
 flowchart TB
-    Input["Raw / Aligned Passport Image (BGR)"]
+    Input(["Raw / Aligned Passport Image (BGR)"])
 
-    subgraph M1["Model 1: PDF417 Guard (Open-Source Preprocessing)"]
+    subgraph M1["Model 1: PDF417 Guard (Open-Source CPU ONNX)"]
         direction LR
-        M1A["Letterbox 640x640 (pad=114)"] --> M1B["YOLOX-Tiny ONNX<br/>(pdf417_yolox_tiny.onnx)"]
-        M1B --> M1C{"PDF417 Detected?<br/>(conf > 0.80, NMS 0.45)"}
-        M1C -- Yes --> M1D["Mask Box + 6px Pad (White)"]
-        M1C -- No --> M1E["Pass Through Unchanged"]
-        M1D --> M1F["Downstream Aligners & OCR<br/>(DocAligner / MRZScanner)"]
+        M1A("Letterbox 640x640\npad = 114") --> M1B("YOLOX-Tiny ONNX\npdf417_yolox_tiny.onnx")
+        M1B --> M1C{"PDF417 Found?\nconf > 0.80"}
+        M1C -- "Yes" --> M1D("Mask Box + 6px Pad")
+        M1C -- "No" --> M1E("Pass Through")
+        M1D --> M1F("DocAligner / MRZScanner")
         M1E --> M1F
     end
 
-    subgraph M2["Model 2: YOLOX-MRZ (Direct Detection - Recommended)"]
+    subgraph M2["Model 2: YOLOX-MRZ (Direct Single-Pass Detector)"]
         direction LR
-        M2A["Letterbox 640x640"] --> M2B["YOLOX-Tiny PyTorch<br/>(Direct MRZ Detector)"]
-        M2B --> M2C["Detect MRZ_line_1 / 2 / 3<br/>(conf > 0.20, NMS 0.45)"]
-        M2C --> M2D["Merge Lines + Aspect Guard (6.2) + 3% Pad"]
-        M2D --> M2E["MRZ Recognition Model"]
+        M2A("Letterbox 640x640") --> M2B("YOLOX-Tiny PyTorch\nDirect MRZ Detector")
+        M2B --> M2C("Detect MRZ_line_1 / 2 / 3\nconf > 0.20, NMS 0.45")
+        M2C --> M2D("Merge + 6.2 Aspect Guard\n+ 3% Horizontal Pad")
+        M2D --> M2E("MRZ Recognition")
     end
 
     Input --> M1A
     Input --> M2A
-    M1F --> Out["Extracted MRZ Text"]
+    M1F --> Out(["Extracted MRZ Text"])
     M2E --> Out
+
+    classDef io fill:#1e293b,stroke:#64748b,color:#f8fafc,stroke-width:2px;
+    classDef m1 fill:#1d4ed8,stroke:#60a5fa,color:#ffffff,stroke-width:1.5px;
+    classDef m2 fill:#047857,stroke:#34d399,color:#ffffff,stroke-width:1.5px;
+    classDef gate fill:#b45309,stroke:#fbbf24,color:#ffffff,stroke-width:1.5px;
+    classDef neutral fill:#334155,stroke:#94a3b8,color:#f8fafc,stroke-width:1.5px;
+
+    class Input,Out io;
+    class M1A,M1B,M1D,M1F m1;
+    class M1C gate;
+    class M1E neutral;
+    class M2A,M2B,M2C,M2D,M2E m2;
+
+    style M1 fill:#0f172a,stroke:#3b82f6,stroke-width:1.5px,color:#e2e8f0
+    style M2 fill:#0f172a,stroke:#10b981,stroke-width:1.5px,color:#e2e8f0
 ```
 
 ---
@@ -92,13 +107,23 @@ In **real-world production**, many passports carry a dense **PDF417 2D barcode**
 
 ```mermaid
 flowchart LR
-    A["Raw / Aligned Passport Image (BGR)"] --> B["Letterbox 640x640 (pad=114)"]
-    B --> C["YOLOX-Tiny ONNX (strides 8, 16, 32)"]
-    C --> D{"PDF417 Detected?\n(conf > 0.80, NMS 0.45)"}
-    D -- Yes --> E["Fill Box + 6px Pad (White)"]
-    D -- No --> F["Pass Through Unchanged"]
-    E --> G["Clean Image -> DocAligner / MRZScanner / OCR"]
+    A(["Passport Image (BGR)"]) --> B("Letterbox 640x640\npad = 114")
+    B --> C("YOLOX-Tiny ONNX\nstrides 8, 16, 32")
+    C --> D{"PDF417 Found?\nconf > 0.80, NMS 0.45"}
+    D -- "Yes" --> E("Fill White + 6px Pad")
+    D -- "No" --> F("Pass Through")
+    E --> G(["Clean Image -> OCR"])
     F --> G
+
+    classDef io fill:#1e293b,stroke:#64748b,color:#f8fafc,stroke-width:2px;
+    classDef step fill:#1d4ed8,stroke:#60a5fa,color:#ffffff,stroke-width:1.5px;
+    classDef gate fill:#b45309,stroke:#fbbf24,color:#ffffff,stroke-width:1.5px;
+    classDef neutral fill:#334155,stroke:#94a3b8,color:#f8fafc,stroke-width:1.5px;
+
+    class A,G io;
+    class B,C,E step;
+    class D gate;
+    class F neutral;
 ```
 
 ### Model Specs
