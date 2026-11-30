@@ -1,4 +1,4 @@
-# passport-pdf417-guard
+# passport-mrz-pdf417-guard
 
 **Mask PDF417 barcodes out of real-world passport images before document aligners or MRZ detectors lock onto them.**
 
