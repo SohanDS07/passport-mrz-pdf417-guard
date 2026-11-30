@@ -74,6 +74,20 @@ flowchart TB
 
 ---
 
+## Visual Examples
+
+### Model 1: PDF417 Guard (Preprocessing)
+*Detects and masks the PDF417 barcode with `+6 px` white padding so downstream document aligners and OCR lock onto the MRZ instead of the barcode.*
+
+![Model 1: PDF417 Guard Before and After](docs/model1_pdf417_guard_demo.png)
+
+### Model 2: Direct MRZ-Line Detection
+*Ignores barcodes and background distractors in a single pass, detects individual MRZ lines, and merges them with the `6.2` aspect-ratio guard for recognition.*
+
+![Model 2: Direct MRZ-Line Detection](docs/model2_direct_mrz_demo.png)
+
+---
+
 ## Index & Overview
 
 | Solution | Role | Accuracy | Status & Link |
@@ -215,6 +229,9 @@ The training and ONNX export workflow for `pdf417_yolox_tiny.onnx` is documented
 passport-mrz-pdf417-guard/
 ├── .github/workflows/
 │   └── ci.yml                         # Automated pytest CI (Python 3.10–3.12)
+├── docs/
+│   ├── model1_pdf417_guard_demo.png   # Model 1 before/after visual example
+│   └── model2_direct_mrz_demo.png     # Model 2 direct MRZ detection visual example
 ├── models/
 │   └── pdf417_yolox_tiny.onnx         # Model 1: Fine-tuned ONNX PDF417 detector
 ├── notebooks/
