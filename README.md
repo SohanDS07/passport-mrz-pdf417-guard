@@ -8,7 +8,7 @@
 [![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-CPU-0969da?style=flat-square&logo=onnx&logoColor=white)](#2-how-model-1-passport-pdf417-guard-works)
 [![OpenCV](https://img.shields.io/badge/OpenCV-4.8%2B-5C3EE8?style=flat-square&logo=opencv&logoColor=white)](#3-quick-start)
 [![YOLOX-Tiny](https://img.shields.io/badge/Model-YOLOX--Tiny-2da44e?style=flat-square)](#model-specs)
-[![CI](https://github.com/SohanDS07/Pdf417-and-MRZ-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/SohanDS07/Pdf417-and-MRZ-detection/actions/workflows/ci.yml)
+[![CI](https://github.com/SohanDS07/passport-mrz-pdf417-guard/actions/workflows/ci.yml/badge.svg)](https://github.com/SohanDS07/passport-mrz-pdf417-guard/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6e7781?style=flat-square)](LICENSE)
 
 ---
@@ -119,8 +119,8 @@ flowchart LR
 ### Install
 
 ```bash
-git clone https://github.com/SohanDS07/Pdf417-and-MRZ-detection.git
-cd Pdf417-and-MRZ-detection
+git clone https://github.com/SohanDS07/passport-mrz-pdf417-guard.git
+cd passport-mrz-pdf417-guard
 pip install -r requirements.txt
 ```
 
@@ -185,7 +185,7 @@ The training and ONNX export workflow for `pdf417_yolox_tiny.onnx` is documented
 ## Repository Structure
 
 ```text
-Pdf417-and-MRZ-detection/
+passport-mrz-pdf417-guard/
 ├── .github/workflows/
 │   └── ci.yml                         # Automated pytest CI (Python 3.10–3.12)
 ├── models/
