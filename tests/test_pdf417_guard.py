@@ -54,3 +54,23 @@ def test_mask_paints_detected_region(monkeypatch):
     assert np.all(masked[30:70, 20:120] == 255)
     assert np.all(masked[0:10, 0:10] == 0)
     assert np.all(img == 0)  # original image is not mutated
+
+
+def test_detect_rejects_empty_and_none_images():
+    guard = PDF417Guard(model_path=DEFAULT_MODEL_PATH)
+    with pytest.raises(ValueError, match="empty"):
+        guard.detect(None)
+    with pytest.raises(ValueError, match="empty"):
+        guard.detect(np.empty((0, 0, 3), dtype=np.uint8))
+
+
+def test_preprocess_letterbox_preserves_aspect_ratio():
+    guard = PDF417Guard(model_path=DEFAULT_MODEL_PATH)
+    wide_img = np.full((320, 1280, 3), 50, dtype=np.uint8)
+    tensor, ratio = guard._preprocess(wide_img)
+
+    assert tensor.shape == (1, 3, 640, 640)
+    assert tensor.dtype == np.float32
+    assert ratio == pytest.approx(0.5)
+    # Bottom half should be letterbox-padded with 114.0
+    assert np.all(tensor[0, :, 160:, :] == 114.0)

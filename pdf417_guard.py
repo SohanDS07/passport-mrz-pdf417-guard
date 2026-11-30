@@ -118,6 +118,9 @@ class PDF417Guard:
 
     def detect(self, image_bgr: np.ndarray) -> list[Detection]:
         """Return detected PDF417 barcode boxes in original image coordinates."""
+        if image_bgr is None or image_bgr.size == 0:
+            raise ValueError("Input image is empty.")
+
         h0, w0 = image_bgr.shape[:2]
         tensor, ratio = self._preprocess(image_bgr)
         outputs = self.session.run(None, {self.input_name: tensor})[0][0]

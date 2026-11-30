@@ -2,13 +2,12 @@
 
 **Mask PDF417 barcodes out of real-world passport images before document aligners or MRZ detectors lock onto them.**
 
-`20 MB ONNX` · `CPU-only` · `Zero PyTorch at inference`
+`20.1 MB ONNX` · `CPU-only` · `Zero PyTorch at inference`
 
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-1f6feb?style=flat-square&logo=python&logoColor=white)](#3-quick-start)
 [![ONNX Runtime](https://img.shields.io/badge/ONNX%20Runtime-CPU-0969da?style=flat-square&logo=onnx&logoColor=white)](#2-how-model-1-passport-pdf417-guard-works)
 [![OpenCV](https://img.shields.io/badge/OpenCV-4.8%2B-5C3EE8?style=flat-square&logo=opencv&logoColor=white)](#3-quick-start)
 [![YOLOX-Tiny](https://img.shields.io/badge/Model-YOLOX--Tiny-2da44e?style=flat-square)](#model-specs)
-[![YOLOX-MRZ Demo](https://img.shields.io/badge/Live%20Demo-YOLOX--MRZ-8957e5?style=flat-square&logo=fastapi&logoColor=white)](https://your-demo-link.example.com)
 [![CI](https://github.com/SohanDS07/Pdf417-and-MRZ-detection/actions/workflows/ci.yml/badge.svg)](https://github.com/SohanDS07/Pdf417-and-MRZ-detection/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-6e7781?style=flat-square)](LICENSE)
 
@@ -18,7 +17,7 @@
 
 In clean benchmark datasets, off-the-shelf document aligners and MRZ detectors (`DocAligner`, `MRZScanner`, and similar OCR pipelines) work reliably.
 
-In **real-world production**, however, many passports carry a dense **PDF417 2D barcode** on the data or back page. Under mobile camera glare, skew, or compression, those high-contrast barcode rows look like text lines—causing document aligners and MRZ detectors to falsely lock onto the barcode instead of the Machine Readable Zone (MRZ), or corrupt the alignment crop.
+In **real-world production**, however, many passports carry a dense **PDF417 2D barcode** on the data or back page. Under mobile camera glare, skew, or compression, those high-contrast barcode rows resemble text lines—causing document aligners and MRZ detectors to falsely lock onto the barcode instead of the Machine Readable Zone (MRZ), or corrupt the alignment crop.
 
 We built this repository to solve that production failure with two complementary approaches:
 - **Model 1 (`passport-pdf417-guard`)**: An open-source, CPU-only ONNX preprocessing guard that detects and masks PDF417 barcodes before downstream aligners/OCR run.
@@ -63,10 +62,19 @@ flowchart TB
 | Solution | Role | Accuracy | Status & Link |
 | :--- | :--- | :--- | :--- |
 | **Model 1: `passport-pdf417-guard`** | Detects & masks PDF417 barcodes before OCR | High (fixes barcode interference) | Open-source (weights + code included) · [Model 1 Details](#1-the-pdf417-problem) |
-| **Model 2: `YOLOX-MRZ` (Recommended)** | Detects MRZ lines directly in one pass | **Best** (immune to barcodes, stamps, glare) | Confidential (production weights not pushed) · [Model 2 Details](#4-model-2-direct-mrz-line-detection-yolox-mrz) · [Test Live Model](https://your-demo-link.example.com) |
+| **Model 2: `YOLOX-MRZ` (Recommended)** | Detects MRZ lines directly in one pass | **Best** (immune to barcodes, stamps, glare) | Confidential (production weights private) · [Model 2 Details](#4-model-2-direct-mrz-line-detection-yolox-mrz) |
 
 > [!NOTE]
-> We cannot push the `YOLOX-MRZ` (Model 2) weights to this repository because the model is confidential and active in our production product. However, you can test the model directly via the live demo URL above.
+> The `YOLOX-MRZ` (Model 2) weights are confidential and active in production, so only the architecture and inference design are documented here while **Model 1 (`passport-pdf417-guard`)** is open-sourced in full.
+
+---
+
+## Production Engineering & ML Design Highlights
+
+- **Zero-PyTorch CPU Deployment:** Exported `YOLOX-Tiny` (`depth=0.33`, `width=0.375`) to ONNX (opset 11, `20.1 MB`) and implemented stride `(8, 16, 32)` decoding and greedy NMS in pure NumPy/OpenCV via `onnxruntime`, eliminating the PyTorch/YOLOX runtime footprint at inference.
+- **Focused Dataset Curation:** Filtered a 41-class passport dataset (`2,120` training images) down to the single `PDF417` class and converted YOLO annotations to COCO format so the detector learns high-precision barcode localization without label noise.
+- **Conservative Masking Guardrails:** Uses a high confidence threshold (`0.80`) and `6 px` padding on a non-mutating image copy so genuine text lines are never accidentally masked.
+- **Geometry-Aware MRZ Merging (Model 2):** Sorts top detected MRZ lines top-to-bottom, enforces a minimum width-to-height aspect ratio (`6.2`) for standard TD3/TD1 MRZ strips, and adds `3%` horizontal safety padding before recognition.
 
 ---
 
@@ -160,15 +168,6 @@ While **Model 1 (`passport-pdf417-guard`)** fixed the PDF417 failure mode in pro
 | **Accuracy on real-world passports** | High (removes PDF417 false positives) | **Highest** (ignores barcodes, stamps, holograms, and glare) |
 | **Pipeline overhead** | 2 detection passes (PDF417 + MRZ) | 1 detection pass (MRZ only) |
 | **Availability** | Open-source (`models/pdf417_yolox_tiny.onnx`) | Production model (weights private) |
-
-### Test Model 2 (Direct MRZ-Line Detector)
-
-> [!TIP]
-> We cannot publish or push the `YOLOX-MRZ` (Model 2) weights because the model is confidential and active in our production product. You can test the live model directly using the button below.
-
-[![Launch Live YOLOX-MRZ Demo](https://img.shields.io/badge/Launch%20Live%20Demo-YOLOX--MRZ-2da44e?style=for-the-badge&logo=fastapi&logoColor=white)](https://your-demo-link.example.com)
-
-*(Replace `https://your-demo-link.example.com` with your Hugging Face Space or hosted API URL.)*
 
 ---
 
