@@ -81,6 +81,10 @@ flowchart TB
 
 ![Model 1: PDF417 Guard Before and After](docs/model1_pdf417_guard_demo.png)
 
+*Even when a full-width PDF417 barcode spans from under the photo to the right edge immediately above the MRZ, Model 1 cleanly masks the entire barcode strip without clipping the MRZ lines below.*
+
+![Model 1: Full-Width PDF417 Adjacent to MRZ](docs/model1_pdf417_fullwidth_demo.png)
+
 ### Model 2: Direct MRZ-Line Detection
 *Ignores barcodes and background distractors in a single pass, detects individual MRZ lines, and merges them with the `6.2` aspect-ratio guard for recognition.*
 
@@ -230,8 +234,9 @@ passport-mrz-pdf417-guard/
 ├── .github/workflows/
 │   └── ci.yml                         # Automated pytest CI (Python 3.10–3.12)
 ├── docs/
-│   ├── model1_pdf417_guard_demo.png   # Model 1 before/after visual example
-│   └── model2_direct_mrz_demo.png     # Model 2 direct MRZ detection visual example
+│   ├── model1_pdf417_guard_demo.png     # Model 1 before/after visual example
+│   ├── model1_pdf417_fullwidth_demo.png # Model 1 full-width barcode adjacent to MRZ
+│   └── model2_direct_mrz_demo.png       # Model 2 direct MRZ detection visual example
 ├── models/
 │   └── pdf417_yolox_tiny.onnx         # Model 1: Fine-tuned ONNX PDF417 detector
 ├── notebooks/
